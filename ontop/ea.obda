@@ -1,0 +1,51 @@
+[PrefixDeclaration]
+:		http://example.org/ea#
+data:		http://example.org/ea/data/
+owl:		http://www.w3.org/2002/07/owl#
+rdf:		http://www.w3.org/1999/02/22-rdf-syntax-ns#
+rdfs:		http://www.w3.org/2000/01/rdf-schema#
+xsd:		http://www.w3.org/2001/XMLSchema#
+
+[MappingDeclaration] @collection [[
+
+mappingId	team
+target		data:team/{id} a :Team ; :name {name}^^xsd:string .
+source		SELECT id, name FROM team
+
+mappingId	host
+target		data:host/{id} a :Host ; :hostname {hostname}^^xsd:string ; :environment {environment}^^xsd:string ; :location {location}^^xsd:string .
+source		SELECT id, hostname, environment, location FROM host
+
+mappingId	capability
+target		data:capability/{id} a :Capability ; :name {name}^^xsd:string .
+source		SELECT id, name FROM capability
+
+mappingId	capability-hierarchy
+target		data:capability/{id} :subCapabilityOf data:capability/{parent_id} .
+source		SELECT id, parent_id FROM capability WHERE parent_id IS NOT NULL
+
+mappingId	application-properties
+target		data:app/{id} :name {name}^^xsd:string ; :criticality {criticality}^^xsd:integer ; :ownedBy data:team/{team_id} ; :hostedOn data:host/{host_id} .
+source		SELECT id, name, criticality, team_id, host_id FROM application
+
+mappingId	application-active
+target		data:app/{id} a :ActiveApplication .
+source		SELECT id FROM application WHERE lifecycle_status = 'active'
+
+mappingId	application-legacy
+target		data:app/{id} a :LegacyApplication .
+source		SELECT id FROM application WHERE lifecycle_status = 'legacy'
+
+mappingId	application-capability
+target		data:app/{application_id} :supportsCapability data:capability/{capability_id} .
+source		SELECT application_id, capability_id FROM application_capability
+
+mappingId	dependency-sync
+target		data:app/{source_app_id} :dependsOnSync data:app/{target_app_id} .
+source		SELECT source_app_id, target_app_id FROM app_dependency WHERE dep_type = 'sync'
+
+mappingId	dependency-batch
+target		data:app/{source_app_id} :dependsOnBatch data:app/{target_app_id} .
+source		SELECT source_app_id, target_app_id FROM app_dependency WHERE dep_type = 'batch'
+
+]]

@@ -1,0 +1,37 @@
+services:
+  db:
+    image: postgres:16
+    container_name: ea-postgres
+    environment:
+      POSTGRES_USER: ea
+      POSTGRES_PASSWORD: ea
+      POSTGRES_DB: ea
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ea -d ea"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # Variante B uniquement (sans Protégé) : endpoint SPARQL Ontop.
+  # Démarré seulement avec : docker compose --profile endpoint up -d
+  ontop:
+    image: ontop/ontop
+    container_name: ea-ontop
+    profiles: ["endpoint"]
+    environment:
+      ONTOP_ONTOLOGY_FILE: /opt/ontop/input/ea.ttl
+      ONTOP_MAPPING_FILE: /opt/ontop/input/ea.obda
+      ONTOP_PROPERTIES_FILE: /opt/ontop/input/ea-docker.properties
+      ONTOP_DEV_MODE: "true"
+    volumes:
+      - ./ontop:/opt/ontop/input:ro
+      - ./jdbc:/opt/ontop/jdbc:ro
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy

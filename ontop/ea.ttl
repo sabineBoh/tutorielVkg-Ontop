@@ -1,0 +1,39 @@
+@prefix : <http://example.org/ea#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<http://example.org/ea> a owl:Ontology ;
+    rdfs:label "Ontologie du portefeuille applicatif (tutoriel Ontop)"@fr .
+
+# ---------- Classes ----------
+:Application a owl:Class ; rdfs:label "Application"@fr .
+:ActiveApplication a owl:Class ; rdfs:subClassOf :Application ; rdfs:label "Application active"@fr .
+:LegacyApplication a owl:Class ; rdfs:subClassOf :Application ; rdfs:label "Application legacy"@fr .
+:Team a owl:Class ; rdfs:label "Équipe"@fr .
+:Capability a owl:Class ; rdfs:label "Capacité métier"@fr .
+:Host a owl:Class ; rdfs:label "Hébergement"@fr .
+
+# ---------- Propriétés d'objet ----------
+:ownedBy a owl:ObjectProperty ; rdfs:label "est gérée par"@fr .
+:hostedOn a owl:ObjectProperty ; rdfs:label "est hébergée sur"@fr .
+
+:supportsCapability a owl:ObjectProperty ; rdfs:label "supporte la capacité"@fr ;
+    owl:inverseOf :supportedBy .
+:supportedBy a owl:ObjectProperty ; rdfs:label "est supportée par"@fr .
+
+:subCapabilityOf a owl:ObjectProperty ; rdfs:label "est une sous-capacité de"@fr .
+
+:dependsOn a owl:ObjectProperty ; rdfs:label "dépend de"@fr .
+:dependsOnSync a owl:ObjectProperty ; rdfs:subPropertyOf :dependsOn ;
+    rdfs:label "dépend (synchrone) de"@fr .
+:dependsOnBatch a owl:ObjectProperty ; rdfs:subPropertyOf :dependsOn ;
+    rdfs:label "dépend (batch) de"@fr .
+
+# ---------- Propriétés de données ----------
+:name a owl:DatatypeProperty ; rdfs:range xsd:string .
+:criticality a owl:DatatypeProperty ; rdfs:range xsd:integer .
+:hostname a owl:DatatypeProperty ; rdfs:range xsd:string .
+:environment a owl:DatatypeProperty ; rdfs:range xsd:string .
+:location a owl:DatatypeProperty ; rdfs:range xsd:string .

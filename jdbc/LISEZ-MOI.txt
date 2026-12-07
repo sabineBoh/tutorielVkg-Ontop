@@ -1,0 +1,7 @@
+Placez ici le driver JDBC PostgreSQL (fichier .jar), par exemple :
+
+  postgresql-42.7.4.jar
+  https://jdbc.postgresql.org/download/
+
+Ce dossier est monté dans le conteneur Ontop (variante B).
+Pour la variante A (Protégé), le même .jar sera déclaré dans les préférences du plugin Ontop.
